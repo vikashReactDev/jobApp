@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState,useCallback } from "react";
 import {
   Grid,
   Card,
@@ -16,13 +16,14 @@ import {
   MenuItem,
   Box,
 } from "@mui/material";
-import { Edit, Delete } from "@mui/icons-material";
+import { Edit, Delete, Close } from "@mui/icons-material";
 import { useDispatch, useSelector } from "react-redux";
 import {
   getMyJobsRequest,
   updateJobRequest,
   deleteJobRequest,
 } from "../../features/Viewjobs/myjobSlice";
+
 
 const categories = [
   "Graphics & Design",
@@ -63,6 +64,10 @@ const Viewjobs = () => {
     setOpen(false);
   };
 
+  const handleClose = useCallback(() => {
+    setOpen(false);
+  }, [setOpen]);
+
   if (loading)
     return (
       <CircularProgress
@@ -86,10 +91,10 @@ const Viewjobs = () => {
 
   return (
     <>
-      <Grid container spacing={3} sx={{ p: 3 }}>
+      <Grid container spacing={3} sx={{ p: 3 }} justifyContent={"center"}>
         {myjob.map((job) => (
           <Grid item xs={12} md={6} key={job._id}>
-            <Card sx={{ borderRadius: 3, boxShadow: 4, transition: "0.3s", "&:hover": { transform: "translateY(-4px)" } }}>
+            <Card container sx={{ width:"450px", borderRadius: 3, boxShadow: 4, transition: "0.3s", "&:hover": { transform: "translateY(-4px)" } }}>
               <CardContent>
                 <Typography variant="h6" fontWeight={600}>
                   {job.title}
@@ -120,8 +125,16 @@ const Viewjobs = () => {
       </Grid>
 
       {/* EDIT MODAL */}
-      <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Edit Job</DialogTitle>
+      <Dialog open={open} onClose={(e,reason) => {
+        if (reason === "backdropClick" || reason === "escapeKeyDown") return; handleClose();  
+
+      }} fullWidth maxWidth="sm">
+        <DialogTitle sx={{ position: 'relative' }}>
+           Edit Job
+           <IconButton onClick={handleClose} sx={{ position: 'absolute', right: 8, top: 8 }}>
+             <Close/>
+           </IconButton>
+        </DialogTitle>
         <DialogContent>
           <Box display="flex" flexDirection="column" gap={2} mt={1}>
             <TextField

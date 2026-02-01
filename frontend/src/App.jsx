@@ -55,7 +55,7 @@ const App = () => {
       <BrowserRouter>
         <Suspense fallback={<Loader />}>
           <Routes>
-        
+            
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Signup />} />
 
